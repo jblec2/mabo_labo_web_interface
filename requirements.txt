@@ -1,0 +1,14 @@
+asgiref==3.12.1
+Django==6.0.7
+django-enum==2.5.0
+django-environ==0.14.0
+dotenv==0.9.9
+gunicorn==26.0.0
+packaging==26.3
+polib==1.2.0
+psycopg==3.3.4
+psycopg-binary==3.3.4
+python-dotenv==1.2.2
+sqlparse==0.5.5
+tzdata==2026.3
+whitenoise==6.12.0
