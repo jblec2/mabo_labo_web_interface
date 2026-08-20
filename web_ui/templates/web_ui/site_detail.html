@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block extra_head %}
+<head>
+	<script src="https://cdn.plot.ly/plotly-3.6.0.min.js" charset="utf-8"></script>
+</head>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'web_ui:site_list' %}">Station list</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ site.site_name }}</li>
+    </ol>
+</nav>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-uppercase text-muted small mb-3">Well details</h6>
+                <dl class="station-meta mb-0">
+                    <dt>{% trans "Site name" %}</dt>
+                    <dd>{{ site.site_name }}</dd>
+                    <dt>{% trans "Well name" %}</dt>
+                    <dd>{{ site.well_name }}</dd>
+                    <dt>{% trans "Country" %}</dt>
+                    <dd>{{ site.country }}</dd>
+                    <dt>{% trans "Latitude" %}</dt>
+                    <dd>{{ site.latitude }}</dd>
+                    <dt>{% trans "Longitude" %}</dt>
+                    <dd>{{ site.longitude }}</dd>
+                    <dt>{% trans "Status" %}</dt>
+                    <dd> <span class="badge badge-{{ site.status }}">{{ site.status }}</span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div>... Future download section ...</div>
+            </div>
+        </div>
+    </div>
+    <div class="row-lg">
+        <div class="card">
+            <div class="card-body">
+                <div id="ts_table"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+{{ readings_json|json_script:"table-data" }}
+
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'web_ui/js/table.js' %}"></script>
+{% endblock %}

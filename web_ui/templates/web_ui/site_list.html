@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Time series chart{% endblock %}
+{% block content %}
+{% if object_list %}
+<table class="card">
+  <thead>
+    <tr><th>Site name</th><th>Short name</th><th>Well name</th>
+  </thead>
+  <tbody>
+    {% for e in sites %}
+    <tr>
+      {% if e.site_id %}
+        <td><a href="{% url 'web_ui:site_detail' e.site_id %}">{{ e.site_name }}</a></td>
+      {% else %}
+        <td>{{ e.site_name }}</a></td>
+      {% endif %}
+      <td>{{ e.site_short_name|default:"—" }}</td>
+      <td>{{ e.well_name|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">No site found.</p>
+{% endif %}
+{% endblock %}
