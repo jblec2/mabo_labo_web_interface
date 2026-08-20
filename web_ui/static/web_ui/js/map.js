@@ -19,11 +19,13 @@ sites.forEach(function (site) {
     var title = document.createElement('div');
     title.className = 'site-popup-title';
 
-    if (site.site_id) {
+    // Setting up href link to site details inside popup
+    if (site.id) {
         var titleLink = document.createElement('a');
+        titleLink.href = site.detail_url;
         titleLink.target = '_blank';
         titleLink.rel = 'noopener noreferrer';
-        titleLink.textContent = station.name;
+        titleLink.textContent = site.site_name;
         title.appendChild(titleLink);
     } else {
         title.textContent = site.site_name

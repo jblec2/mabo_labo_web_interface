@@ -1,42 +1,14 @@
-:root {
-    --bg: #f4f6f8;
-      --surface: #ffffff;
-        --text: #1f2933;
-          --muted: #6b7280;
-            --border: #d9dee3;
-              --primary: #1d4ed8;
-                --primary-dark: #1e40af;
-                  --danger: #b91c1c;
-                    --warn-bg: #fef3c7;
-                      --ok-bg: #d1fae5;
-}
+body {background-color: #f5f7fa;}
 
-body {
-    background-color: #f5f7fa;
-}
 .container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
-
-.topbar { background: var(--primary-dark); color: #fff; }
 .nav { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem; flex-wrap: wrap; }
 .nav a { color: #e0e7ff; text-decoration: none; }
 .nav a:hover { color: #fff; }
 .spacer { flex: 1; }
-.lang-form select { border-radius: 4px; border: none; padding: 0.15rem 0.3rem; }
 .btn-link { background: none; border: none; color: #e0e7ff; cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
-
 
 main { padding: 1.5rem 1rem 3rem; }
 .inline-form { display: inline; }
-
-.card { background: var(--surface); 
-    border: 1px solid var(--border); 
-    border-radius: 8px; 
-    padding: 1rem; 
-    margin-bottom: 1rem; 
-    align-content: center; 
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);}
-
-.card.narrow { max-width: 480px; margin: 2rem auto; }
 
 .station-meta dt {
     color: #6c757d;
@@ -47,54 +19,37 @@ main { padding: 1.5rem 1rem 3rem; }
 .station-meta dd {
     font-size: 1rem;
     margin-bottom: 0.75rem;
-}
+  }
 
 @media (max-width: 800px) { .columns { grid-template-columns: 1fr; } }
 
-.stats { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem 1.2rem; }
-.stat-num { font-size: 1.6rem; font-weight: 700; display: block; }
-.stat-alert { background: var(--warn-bg); }
 
 .filters { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-.filters input[type="search"], .filters select { padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; }
+.filters input[type="search"], .filters select { padding: 0.4rem 0.6rem;  border-radius: 6px; }
 
 form div { margin-bottom: 0.75rem; }
 form label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
 form input[type="text"], form input[type="password"], form input[type="number"],
 form input[type="date"], form select, form textarea {
-  width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; font: inherit;
+  width: 100%; padding: 0.45rem 0.6rem; border-radius: 6px; font: inherit;
 }
 form textarea { min-height: 90px; }
-.helptext { color: var(--muted); font-size: 0.85rem; display: block; }
-.errorlist { color: var(--danger); margin: 0.2rem 0; padding-left: 1.2rem; }
+
 
 .btn {
-  display: inline-block; padding: 0.45rem 0.9rem; border-radius: 6px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--text); text-decoration: none; cursor: pointer; font: inherit;
+  display: inline-block; padding: 0.45rem 0.9rem; border-radius: 6px;
+  text-decoration: none; cursor: pointer; font: inherit;
 }
 .btn:hover { background: #eef1f4; }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-.btn-primary:hover { background: var(--primary-dark); }
-.btn-danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
 .btn-danger:hover { background: #fee2e2; }
-
-.badge { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-.badge-deployed { background: var(--ok-bg); color: #065f46; }
-.badge-removed { background: #dbeafe; color: #1e40af; }
-.badge-unknown { background: var(--warn-bg); color: #92400e; }
-
-.low { color: var(--danger); font-weight: 600; }
-.muted { color: var(--muted); }
-.error { color: var(--danger); }
 
 .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
 .msg { padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 0.5rem; }
-.msg.success { background: var(--ok-bg); color: #065f46; }
-.msg.error { background: #fee2e2; color: var(--danger); }
+.msg.success { color: #065f46; }
+.msg.error { background: #fee2e2;}
 
-.pagination { display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; }
-.pagination a { color: var(--primary); text-decoration: none; }
+.pagination { display: flex; justify-content: center; margin: 1rem 0; }
+
 #map {
     border-radius: 0.375rem;
     overflow: hidden;

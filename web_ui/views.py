@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from .models import StudySites, TimeSeries
 from django.views import generic
+from django.urls import reverse
+from django.views.generic.detail import SingleObjectMixin
 
 
 class MapView(generic.ListView):
@@ -18,7 +20,8 @@ class MapView(generic.ListView):
                 "longitude": site.longitude,
                 "well_name": site.well_name,
                 "id": site.site_id,
-                "status" : site.status
+                "status" : site.status,
+                "detail_url" : reverse("web_ui:site_detail", args=[site.site_id])
 
             }
             for site in sites
@@ -37,16 +40,19 @@ class SiteListView(generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        print(f"\nObject list : {context['object_list']}\n")
         return context
 
 
-class SiteDetailView(generic.DetailView):
+class SiteDetailView(SingleObjectMixin, generic.ListView):
     model = StudySites
     template_name="web_ui/site_detail.html"
     paginate_by = 25
     context_object_name = "site"
     pk_url_kwarg = "site_id"
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object(queryset=StudySites.objects.all())
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -55,8 +61,10 @@ class SiteDetailView(generic.DetailView):
             well_name_id = self.object.well_name,
         ).order_by("datetime")
         context["readings"] = readings
-        context["readings_json"] = list(readings.values("datetime", "pres_kpa"))
         return context
+
+    def get_queryset(self):
+        return self.object.time_series.all().order_by("datetime")
 
 
 class ChartView(generic.DetailView):
@@ -74,17 +82,3 @@ class ChartView(generic.DetailView):
         context["readings_json"] = list(readings.values("datetime", "pres_kpa"))
         return context
 
-
-
-class TableView(generic.DetailView):
-    model = StudySites
-    template_name="web_ui/timeseries_table.html"
-    pk_url_kwarg = "site_id"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        readings = TimeSeries.objects.filter(
-            site_short_name_id = self.object.site_short_name,
-            well_name_id = self.object.well_name,
-        ).order_by("datetime")
-        return context
