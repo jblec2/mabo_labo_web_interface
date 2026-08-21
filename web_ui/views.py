@@ -3,7 +3,7 @@ from .models import StudySites, TimeSeries
 from django.views import generic
 from django.urls import reverse
 from django.views.generic.detail import SingleObjectMixin
-
+from django.core.paginator import Paginator
 
 class MapView(generic.ListView):
     model = StudySites
@@ -50,6 +50,7 @@ class SiteDetailView(SingleObjectMixin, generic.ListView):
     context_object_name = "site"
     pk_url_kwarg = "site_id"
 
+
     def get(self, request, *args, **kwargs):
         self.object = self.get_object(queryset=StudySites.objects.all())
         return super().get(request, *args, **kwargs)
@@ -61,6 +62,10 @@ class SiteDetailView(SingleObjectMixin, generic.ListView):
             well_name_id = self.object.well_name,
         ).order_by("datetime")
         context["readings"] = readings
+
+        paginator = self.get_paginator(self.get_queryset() , per_page=25)
+        page_number = context["page_obj"].number
+        context["adjusted_elided_pages"] = paginator.get_elided_page_range(page_number)
         return context
 
     def get_queryset(self):
