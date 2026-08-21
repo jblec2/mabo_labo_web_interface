@@ -3,8 +3,9 @@
 {% load static %}
 
 {% block extra_head %}
+
 <head>
-	<script src="https://cdn.plot.ly/plotly-3.6.0.min.js" charset="utf-8"></script>
+    <script src="https://cdn.plot.ly/plotly-3.6.0.min.js" charset="utf-8"></script>
 </head>
 {% endblock %}
 
@@ -32,9 +33,9 @@
                     <dt>{% trans "Longitude" %}</dt>
                     <dd>{{ site.longitude }}</dd>
                     <dt>{% trans "Status" %}</dt>
-                    <dd class="d-flex flex-wrap gap-2"> <span class="badge {% if site.status == 'deployed' %}bg-success{% else %}bg-light text-muted border{% endif %}">{{ site.status }}</span></dd>
-
-
+                    <dd class="d-flex flex-wrap gap-2"> <span
+                            class="badge {% if site.status == 'deployed' %}bg-success{% else %}bg-light text-muted border{% endif %}">{{
+                            site.status }}</span></dd>
                 </dl>
             </div>
         </div>
@@ -42,7 +43,18 @@
     <div class="col-lg-8">
         <div class="card">
             <div class="card-body">
-                <div>... Future download section ...</div>
+                <h6 class="card-subtitle text-uppercase text-muted small mb-3">Download data</h6>
+                <form method="get" action="{% url 'web_ui:site_timeseries_csv' site.site_id %}">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm-4">
+                            <label>From: <input type="date" name="start" class="form-control"></label>
+                        </div>
+                        <div class="col-sm-4">
+                            <label>To: <input type="date" name="end" class="form-control"></label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Download CSV</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -69,29 +81,22 @@
         </div>
         <div>
             <ul class="pagination">
-
-
                 {% block pagination %}
-                    {% for page_number in adjusted_elided_pages %}
-                        {% if page_number == page_obj.paginator.ELLIPSIS %}
-                            {{ page_number }}
-                        {% else %}
-                            <li class="page-item">
-                                <a href="?page={{ page_number }}" class="page-link">
-                                    {{ page_number }}
-                                </a>
-                            </li>
-                        {% endif %}
-                    {% endfor %} 
+                {% for page_number in adjusted_elided_pages %}
+                {% if page_number == page_obj.paginator.ELLIPSIS %}
+                {{ page_number }}
+                {% else %}
+                <li class="page-item">
+                    <a href="?page={{ page_number }}" class="page-link">
+                        {{ page_number }}
+                    </a>
+                </li>
+                {% endif %}
+                {% endfor %}
                 {% endblock %}
-
-
-
-
             </ul>
         </div>
     </div>
 </div>
 
 {% endblock %}
-
