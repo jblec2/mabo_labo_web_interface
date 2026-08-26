@@ -1,10 +1,18 @@
-from .models import StudySites, TimeSeries
+from .models import StudySites, WtdTimeSeriesRaw
 from django.views import generic
 from django.urls import reverse
 from django.views.generic.detail import SingleObjectMixin, BaseDetailView
 import csv
 from django.utils.dateparse import parse_date
 from django.http import HttpResponse
+import io, base64
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.dates import MonthLocator
+import matplotlib.dates as mdates
+
 
 class MapView(generic.ListView):
     model = StudySites
@@ -44,6 +52,7 @@ class SiteListView(generic.ListView):
         return context
 
 
+
 class SiteDetailView(SingleObjectMixin, generic.ListView):
     model = StudySites
     template_name="web_ui/site_detail.html"
@@ -51,6 +60,19 @@ class SiteDetailView(SingleObjectMixin, generic.ListView):
     context_object_name = "site"
     pk_url_kwarg = "site_id"
 
+    def _plot(self, context):
+        x_data = context["readings"].values_list("datetime", flat=True).order_by('datetime')
+        y_data = context["readings"].values_list("pres_kpa", flat=True)
+        fig, ax = plt.subplots(figsize=(10,2.5), layout="tight")
+        ax.fill_between(x_data, y_data, min(y_data), alpha=0.7)
+        ax.xaxis.set_major_locator(MonthLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+        ax.grid(True)
+        for spine in ax.spines.values():
+            spine.set_edgecolor('lightgray')
+
+        fig.autofmt_xdate()
+        return fig
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object(queryset=StudySites.objects.all())
@@ -58,19 +80,22 @@ class SiteDetailView(SingleObjectMixin, generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        readings = TimeSeries.objects.filter(
+        readings = WtdTimeSeriesRaw.objects.filter(
             site_short_name_id = self.object.site_short_name,
             well_name_id = self.object.well_name,
         ).order_by("datetime")
         context["readings"] = readings
+        context["readings_json"] = list(readings.values("datetime", "pres_kpa"))
 
         paginator = self.get_paginator(self.get_queryset() , per_page=25)
         page_number = context["page_obj"].number
         context["adjusted_elided_pages"] = paginator.get_elided_page_range(page_number)
+
+        print(context.keys())
         return context
 
     def get_queryset(self):
-        return self.object.time_series.all().order_by("datetime")
+        return self.object.wtdtimeseriesraw.all().order_by("datetime")
 
 
 
@@ -82,7 +107,7 @@ class SiteTimeSeriesCsvView(BaseDetailView):
         self.object = self.get_object(queryset=StudySites.objects.all())
         site = self.object
 
-        readings = TimeSeries.objects.filter(
+        readings = WtdTimeSeriesRaw.objects.filter(
             site_short_name_id=site.site_short_name,
             well_name_id=site.well_name,
         ).order_by("datetime")
@@ -114,7 +139,7 @@ class ChartView(generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        readings = TimeSeries.objects.filter(
+        readings = WtdTimeSeriesRaw.objects.filter(
             site_short_name_id = self.object.site_short_name,
             well_name_id = self.object.well_name,
         ).order_by("datetime")

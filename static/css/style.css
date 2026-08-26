@@ -38,7 +38,7 @@ form textarea { min-height: 90px; }
 
 .btn {
   display: inline-block; padding: 0.45rem 0.9rem; border-radius: 6px;
-  text-decoration: none; cursor: pointer; font: inherit;
+  text-decoration: none; cursor: pointer; font: inherit; font-weight: bold; background:#899ee5b5; color: #00000092
 }
 .btn:hover { background: #eef1f4; }
 .btn-danger:hover { background: #fee2e2; }
@@ -53,4 +53,12 @@ form textarea { min-height: 90px; }
 #map {
     border-radius: 0.375rem;
     overflow: hidden;
+}
+
+#inline_mini_chart {
+  background: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 6px;
+  height: 20px;
 }

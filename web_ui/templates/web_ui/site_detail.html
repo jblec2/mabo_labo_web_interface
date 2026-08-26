@@ -6,6 +6,7 @@
 
 <head>
     <script src="https://cdn.plot.ly/plotly-3.6.0.min.js" charset="utf-8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 </head>
 {% endblock %}
 
@@ -13,9 +14,10 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{% url 'web_ui:site_list' %}">Station list</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ site.site_name }}</li>
+        <li class="breadcrumb-item active" aria-current="page">{{ site.site_name }} (raw data)</li>
     </ol>
 </nav>
+
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card">
@@ -34,8 +36,7 @@
                     <dd>{{ site.longitude }}</dd>
                     <dt>{% trans "Status" %}</dt>
                     <dd class="d-flex flex-wrap gap-2"> <span
-                            class="badge {% if site.status == 'deployed' %}bg-success{% else %}bg-light text-muted border{% endif %}">{{
-                            site.status }}</span></dd>
+                            class="badge {% if site.status == 'deployed' %}bg-success{% else %}bg-light text-muted border{% endif %}">{{ site.status }}</span></dd>
                 </dl>
             </div>
         </div>
@@ -55,6 +56,18 @@
                         <button type="submit" class="btn btn-primary">Download CSV</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row-lg">
+        <div class="card">
+            <div class="card-body">
+                <div id="inline_mini_chart"></div>
+                {% block extra_scripts %}
+                <script src="{% static 'web_ui/js/inline_mini_chart.js' %}"></script>
+                {% endblock %}
+                {{ readings_json|json_script:"inline_mini_chart-data" }}
             </div>
         </div>
     </div>
@@ -83,15 +96,15 @@
             <ul class="pagination">
                 {% block pagination %}
                 {% for page_number in adjusted_elided_pages %}
-                {% if page_number == page_obj.paginator.ELLIPSIS %}
-                {{ page_number }}
-                {% else %}
-                <li class="page-item">
-                    <a href="?page={{ page_number }}" class="page-link">
+                    {% if page_number == page_obj.paginator.ELLIPSIS %}
                         {{ page_number }}
-                    </a>
-                </li>
-                {% endif %}
+                    {% else %}
+                        <li class="page-item">
+                            <a href="?page={{ page_number }}" class="page-link">
+                                {{ page_number }}
+                            </a>
+                        </li>
+                    {% endif %}
                 {% endfor %}
                 {% endblock %}
             </ul>
