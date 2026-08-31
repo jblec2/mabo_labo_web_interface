@@ -5,18 +5,19 @@
 {% if object_list %}
 <table class="card">
   <thead>
-    <tr><th>Site name</th><th>Short name</th><th>Well name</th>
+    <tr><th>Site name</th><th>Short name</th><th>Well name</th><th>Raw data</th>
   </thead>
   <tbody>
     {% for e in sites %}
     <tr>
-      {% if e.site_id %}
-        <td><a href="{% url 'web_ui:site_detail' e.site_id %}">{{ e.site_name }}</a></td>
-      {% else %}
-        <td>{{ e.site_name }}</a></td>
-      {% endif %}
+      <td>{{ e.site_name }}</a></td>
       <td>{{ e.site_short_name|default:"—" }}</td>
       <td>{{ e.well_name|default:"—" }}</td>
+      {% if e.wtdtimeseriesraw.exists %}
+        <td><a href="{% url 'web_ui:site_detail' e.site_id %}"> Raw data</a></td>
+      {% else %}
+        <td>-</td>
+      {% endif %}
     </tr>
     {% endfor %}
   </tbody>

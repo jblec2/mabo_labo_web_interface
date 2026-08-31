@@ -1,4 +1,5 @@
 from .models import StudySites, WtdTimeSeriesRaw
+from django.db.models import Exists, OuterRef
 from django.views import generic
 from django.urls import reverse
 from django.views.generic.detail import SingleObjectMixin, BaseDetailView
@@ -30,15 +31,26 @@ class MapView(generic.ListView):
                 "well_name": site.well_name,
                 "id": site.site_id,
                 "status" : site.status,
-                "detail_url" : reverse("web_ui:site_detail", args=[site.site_id])
-
+                "detail_url" : reverse("web_ui:site_detail", args=[site.site_id]),
+                "has_readings" : site.has_readings
             }
             for site in sites
             if site.latitude is not None
             and site.longitude is not None
         ]
         context["amount"] = len(sites)
+
         return context
+
+    def get_queryset(self):
+        has_readings = WtdTimeSeriesRaw.objects.filter(
+            site_short_name_id=OuterRef("site_short_name"),
+            well_name_id=OuterRef("well_name"),
+        )
+        return StudySites.objects.annotate(
+            has_readings=Exists(has_readings)
+        ).order_by("site_name")
+
 
 
 class SiteListView(generic.ListView):
@@ -60,20 +72,6 @@ class SiteDetailView(SingleObjectMixin, generic.ListView):
     context_object_name = "site"
     pk_url_kwarg = "site_id"
 
-    def _plot(self, context):
-        x_data = context["readings"].values_list("datetime", flat=True).order_by('datetime')
-        y_data = context["readings"].values_list("pres_kpa", flat=True)
-        fig, ax = plt.subplots(figsize=(10,2.5), layout="tight")
-        ax.fill_between(x_data, y_data, min(y_data), alpha=0.7)
-        ax.xaxis.set_major_locator(MonthLocator())
-        ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
-        ax.grid(True)
-        for spine in ax.spines.values():
-            spine.set_edgecolor('lightgray')
-
-        fig.autofmt_xdate()
-        return fig
-
     def get(self, request, *args, **kwargs):
         self.object = self.get_object(queryset=StudySites.objects.all())
         return super().get(request, *args, **kwargs)
@@ -91,7 +89,6 @@ class SiteDetailView(SingleObjectMixin, generic.ListView):
         page_number = context["page_obj"].number
         context["adjusted_elided_pages"] = paginator.get_elided_page_range(page_number)
 
-        print(context.keys())
         return context
 
     def get_queryset(self):

@@ -59,6 +59,8 @@ class TimeSeries(models.Model):
     )
     class Meta:
         abstract = True
+        unique_together = (("site_short_name_id", "well_name_id", "datetime"),)
+        managed = False
 
 
 
@@ -69,16 +71,13 @@ class WtdTimeSeriesRaw(TimeSeries):
     class Meta(TimeSeries.Meta):
         managed = False
         db_table = 'wtd_time_series_raw'
-        unique_together = (("site_short_name_id", "well_name_id", "datetime"),)
 
 
 class WtdTimeSeriesCleaned(TimeSeries):
     pres_kpa = models.DecimalField(db_column="pres_kpa", max_digits=10, decimal_places=5, blank=True, null=True)
 
     class Meta(TimeSeries.Meta):
-        managed = False
         db_table = 'wtd_time_series_cleaned'
-        unique_together = (("site_short_name_id", "well_name_id", "datetime"),)
 
 
 class DischargeTimeSeriesRaw(TimeSeries):
@@ -89,9 +88,7 @@ class DischargeTimeSeriesRaw(TimeSeries):
     signal_spread = models.DecimalField(db_column="signal_spread", max_digits=10, decimal_places=5, blank=True, null=True)
 
     class Meta(TimeSeries.Meta):
-        managed = False
         db_table = 'discharge_time_series_raw'
-        unique_together = (("site_short_name_id", "well_name_id", "datetime"),)
 
 
 class DischargeTimeSeriesCleaned(TimeSeries):
@@ -102,7 +99,5 @@ class DischargeTimeSeriesCleaned(TimeSeries):
     signal_spread = models.DecimalField(db_column="signal_spread", max_digits=10, decimal_places=5, blank=True, null=True)
 
     class Meta(TimeSeries.Meta):
-        managed = False
         db_table = 'discharge_time_series_cleaned'
-        unique_together = (("site_short_name_id", "well_name_id", "datetime"),)
 

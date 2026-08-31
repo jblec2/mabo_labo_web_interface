@@ -18,18 +18,7 @@ sites.forEach(function (site) {
     // Setting up popup's title
     var title = document.createElement('div');
     title.className = 'site-popup-title';
-
-    // Setting up href link to site details inside popup
-    if (site.id) {
-        var titleLink = document.createElement('a');
-        titleLink.href = site.detail_url;
-        titleLink.target = '_blank';
-        titleLink.rel = 'noopener noreferrer';
-        titleLink.textContent = site.site_name;
-        title.appendChild(titleLink);
-    } else {
-        title.textContent = site.site_name
-    }
+    title.textContent = site.site_name
     popup.appendChild(title)
 
     // Setting up popup's content
@@ -38,8 +27,11 @@ sites.forEach(function (site) {
         ['Site name', site.site_name],
         ['Short name', site.site_short_name],
         ['Status', site.status],
-        ['Well name', site.well_name]
+        ['Well name', site.well_name],
     ];
+
+
+
     rows.forEach(function (row) {
         var label = row[0], value = row[1];
         if (value === null || value === undefined || value === '') {
@@ -54,7 +46,19 @@ sites.forEach(function (site) {
         tr.appendChild(td);
         table.appendChild(tr);
     });
+    
+
+    // Setting up link to raw data
+    if (site.has_readings) {
+        var raw_data_row = document.createElement('a');
+        raw_data_row.href = site.detail_url;
+        raw_data_row.target = '_blank';
+        raw_data_row.rel = 'noopener noreferrer';
+        raw_data_row.textContent = 'Raw data';
+        table.appendChild(raw_data_row);
+    };
     popup.appendChild(table);
+
 
     var marker = L.marker([site.latitude, site.longitude]).bindPopup(popup);
     markerEntries.push({ marker: marker, site: site });
